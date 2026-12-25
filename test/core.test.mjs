@@ -11,3 +11,5 @@ test('RSS: medio y fecha, no asocia una identidad a delitos',()=>{const rss='<rs
 test('categorías múltiples sin publicar narrativa de ataques',()=>assert.deepEqual(categoryList('terrorism and money laundering'),['terrorism','laundering']));
 
 test('excluye grupos y edades de menores; calcula edad cuando solo hay fecha pública',()=>{assert.equal(normalizeFBI({...fixture,title:'APT 10 GROUP'}),null);assert.equal(normalizeFBI({...fixture,age_min:null,age_max:null,dates_of_birth_used:['2020-01-01']}),null);const result=normalizeFBI({...fixture,age_min:null,age_max:null,dates_of_birth_used:['1980-01-01']});assert.equal(result.ageBasis,'calculated');assert.equal(Number(result.age),new Date().getUTCFullYear()-1980);assert.ok(!('dates_of_birth_used' in result));});
+
+test('interpreta fechas inglesas oficiales sin publicar cumpleaños',()=>{const r=normalizeFBI({...fixture,age_min:null,age_max:null,dates_of_birth_used:['January 1, 1980']});assert.equal(r.ageBasis,'calculated');assert.equal(Number(r.age),new Date().getUTCFullYear()-1980);assert.ok(!('dates_of_birth_used' in r));});
