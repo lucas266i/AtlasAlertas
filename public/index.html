@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b27"><meta name="description" content="Observatorio de fichas públicas de personas buscadas y cobertura internacional de noticias.">
+<title>AtlasAlertas — Observatorio internacional</title>
+<link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand" href="#panel"><span class="brand-mark"><span></span><span></span><span></span></span><span>Atlas<span class="accent">Alertas</span><small>OBSERVATORIO INTERNACIONAL</small></span></a>
+  <div class="side-label">EXPLORAR</div>
+  <nav class="nav">
+    <button class="nav-button active" data-tab="panel"><span>◉</span> Panel mundial</button>
+    <button class="nav-button" data-tab="records"><span>☷</span> Fichas oficiales</button>
+    <button class="nav-button" data-tab="news"><span>▤</span> Noticias mundiales</button>
+    <button class="nav-button" data-tab="sources"><span>◎</span> Fuentes y avisos</button>
+  </nav>
+  <div class="side-label">ORGANISMOS</div>
+  <div class="side-agency"><i class="dot fbi"></i> FBI <span id="sideFbi">—</span></div>
+  <div class="side-agency"><i class="dot dea"></i> DEA <span id="sideDea">—</span></div>
+  <div class="side-agency"><i class="dot interpol"></i> INTERPOL <a href="https://www.interpol.int/es/Como-trabajamos/Notificaciones/Notificaciones-rojas/Ver-las-notificaciones-rojas" target="_blank" rel="noopener noreferrer">↗</a></div>
+  <div class="side-bottom"><div class="notice-type"><i class="dot interpol"></i><div><strong>Notificación roja</strong><small>Exclusiva de INTERPOL</small></div></div><div class="side-disclaimer">Datos públicos. No indica el paradero actual de ninguna persona.</div></div>
+</aside>
+<main>
+  <header class="topbar"><div><span class="eyebrow">MONITOREO DE FUENTES PÚBLICAS</span><h1 id="pageTitle">Panel mundial</h1></div><div class="top-actions"><span class="sync-status" id="syncStatus"><span class="status-dot"></span> Consultando fuentes…</span><button class="btn" id="refresh"><span>↻</span> Actualizar</button></div></header>
+  <div class="content">
+    <section id="tab-panel" class="tab">
+      <div class="summary-grid">
+        <div class="metric"><span>Fichas consultadas</span><strong id="totalMetric">—</strong><small id="scanMetric">Esperando fuentes</small></div>
+        <div class="metric"><span>Países identificados</span><strong id="countriesMetric">—</strong><small>Según nacionalidad publicada</small></div>
+        <div class="metric"><span>Organismos conectados</span><strong id="agencyMetric">—</strong><small>FBI · DEA</small></div>
+        <div class="metric"><span>Medios encontrados</span><strong id="newsMetric">—</strong><small>Meta ampliable: 2.000</small></div>
+      </div>
+      <div class="filter-bar">
+        <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Buscar nombre o alias…" aria-label="Buscar nombre o alias"></label>
+        <label class="select-wrap"><span>Organismo</span><select id="agency"><option value="">Todos</option><option>FBI</option><option>DEA</option></select></label>
+        <label class="select-wrap"><span>Categoría</span><select id="category"><option value="">Todas</option></select></label>
+        <label class="select-wrap"><span>País</span><select id="country"><option value="">Todos</option></select></label>
+        <button class="btn quiet" id="reset">Limpiar</button>
+      </div>
+      <div class="main-grid">
+        <section class="panel map-panel">
+          <div class="panel-head"><div><h2>Mapa de avisos públicos</h2><p>Distribución por país, no ubicación de personas.</p></div><select id="mapMode" aria-label="Modo del mapa"><option value="nationality">Nacionalidad / origen declarado</option><option value="issuer">País emisor del aviso</option></select></div>
+          <div class="map-container" id="mapContainer">
+            <div class="map-grid-lines"></div>
+            <svg id="worldMap" viewBox="0 0 1008 410" role="img" aria-label="Mapamundi interactivo de fichas por país"><g id="mapLayer"><g id="countriesLayer"></g><g id="markersLayer"></g></g></svg>
+            <div class="map-tools"><button aria-label="Acercar mapa" id="zoomIn">+</button><button aria-label="Alejar mapa" id="zoomOut">−</button><button aria-label="Restablecer mapa" id="zoomReset">⌂</button></div>
+            <div id="mapTooltip" class="map-tooltip" hidden></div><div class="map-top-note" id="mapNote">Cargando geometría…</div>
+          </div>
+          <div class="map-footer"><div class="legend"><span><i class="dot fbi"></i> Fichas FBI</span><span><i class="dot dea"></i> Fichas DEA</span><span><i class="dot mix"></i> Ambas</span><span><i class="dot unknown"></i> Sin fichas cargadas</span></div><span id="unmapped">—</span></div>
+        </section>
+        <section class="panel list-panel"><div class="panel-head"><div><h2>Personas buscadas</h2><p id="listCount">Consultando registros oficiales…</p></div><button class="icon-btn" id="openRecords" title="Ver listado completo">↗</button></div><div id="recordsList" class="records-list"></div><div class="list-footer"><button id="loadMore" class="btn wide" disabled>Cargar más fichas</button></div></section>
+      </div>
+      <div class="lower-grid">
+        <section class="panel"><div class="panel-head"><div><h2>Distribución por delito</h2><p>Clasificación orientativa del motivo oficial</p></div></div><div class="bars" id="categoryBars"></div></section>
+        <section class="panel"><div class="panel-head"><div><h2>Estado de las fuentes</h2><p>Última comprobación de conectividad</p></div></div><div id="sourceStatus" class="status-list"></div><div class="panel-footer"><button class="link-btn" data-go="sources">Ver fuentes oficiales →</button></div></section>
+      </div>
+    </section>
+    <section id="tab-records" class="tab" hidden>
+      <section class="panel"><div class="panel-head"><div><h2>Directorio de fichas oficiales</h2><p id="directoryCount"></p></div><button class="btn" data-go="panel">Volver al mapa y filtros</button></div><div id="directory" class="directory-grid"></div><div class="panel-footer"><button class="btn" id="directoryMore">Cargar más fichas</button></div></section>
+    </section>
+    <section id="tab-news" class="tab" hidden>
+      <div class="news-intro"><div><h2>Cobertura internacional</h2><p>Noticias por tema, independientes de las fichas personales. No acreditan que una persona haya cometido un delito.</p></div><button class="btn" id="expandNews">Ampliar cobertura de medios</button></div>
+      <div class="summary-grid news-summary"><div class="metric"><span>Artículos recogidos</span><strong id="newsArticles">—</strong><small>Consulta actual</small></div><div class="metric"><span>Medios únicos encontrados</span><strong id="uniqueMedia">0</strong><small>Meta: 2.000 medios, sin duplicados</small></div><div class="metric"><span>Proveedores de noticias</span><strong id="newsProviders">—</strong><small>GDELT y RSS multilingüe</small></div></div>
+      <div class="filter-bar"><label class="select-wrap"><span>Tema</span><select id="newsCategory"></select></label><label class="search-wrap"><span>⌕</span><input id="newsSearch" type="search" placeholder="Buscar medio o país…" aria-label="Buscar medio o país"></label><button class="btn" id="fetchNews">Consultar noticias</button><span id="newsProgress" class="muted"></span></div>
+      <div class="main-grid news-layout"><section class="panel"><div class="panel-head"><div><h2>Noticias publicadas</h2><p id="newsSub">Selecciona un tema</p></div></div><div class="news-list" id="newsList"></div></section><section class="panel"><div class="panel-head"><div><h2>Medios descubiertos</h2><p id="mediaCount">Dominios únicos</p></div></div><div id="mediaList" class="media-list"></div></section></div>
+    </section>
+    <section id="tab-sources" class="tab" hidden>
+      <section class="panel"><div class="panel-head"><div><h2>Organismos y fuentes oficiales</h2><p>Consulta directa de información publicada por las instituciones.</p></div></div><div id="officialSources" class="official-grid"></div></section>
+      <section class="panel types-panel"><div class="panel-head"><div><h2>Tipos de notificación INTERPOL</h2><p>Las circulares no son equivalentes entre sí.</p></div></div><div id="noticeTypes" class="official-grid"></div></section>
+      <section class="panel methodology"><h2>Metodología y uso responsable</h2><ul><li>El mapa agrupa fichas por nacionalidad publicada o país emisor; no revela el paradero actual ni usa geolocalización.</li><li>Una ficha de persona buscada o notificación no implica condena. Consulta la autoridad para verificar el motivo, el estado procesal y la vigencia.</li><li>El panel excluye personas desaparecidas, víctimas, solicitudes de información y fichas con estado capturado o inactivo cuando el dato está disponible.</li><li>INTERPOL ofrece alertas públicas con una finalidad y condiciones específicas. Se facilita acceso directo a su página oficial, sin replicar datos no autorizados.</li><li>Las noticias se consultan por tema, no se vinculan automáticamente con personas ni constituyen evidencia penal.</li><li>No se incluyen listas confidenciales ni coordenadas, direcciones, posibles ubicaciones o seguimiento personal. No intentes abordar a una persona; utiliza únicamente los canales oficiales.</li></ul><p>Mapa: Natural Earth, datos geográficos de dominio público distribuidos por world-atlas.</p></section>
+    </section>
+    <footer>AtlasAlertas · Proyecto informativo independiente · No afiliado a organismos de seguridad · Presunción de inocencia</footer>
+  </div>
+</main>
+</div>
+<dialog id="details"><form method="dialog"><button class="close-modal" aria-label="Cerrar">×</button></form><div id="detailBody"></div></dialog>
+</body>
+</html>
