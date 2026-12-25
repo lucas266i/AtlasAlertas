@@ -15,7 +15,7 @@ Importar este repositorio en Vercel. El archivo `vercel.json` configura el sitio
 
 ## Funcionamiento
 - FBI: API oficial de personas buscadas, 3 páginas de 50 registros por lote; se filtran fichas activas elegibles. Cada apertura y actualización recorre automáticamente los lotes hasta la última página anunciada por el FBI (hasta 150 páginas, sujeto a disponibilidad). El mapa y directorio suman fichas sin duplicar identificadores, con estado de cobertura parcial si fallan lotes. No es un censo de todas las personas buscadas.
-- DEA: consulta HTML de la lista pública de fugitivos publicada en dea.gov; acceso directo al buscador de todos los fugitivos cuando la fuente automatizada no responde; la estructura puede cambiar. Se muestran exclusivamente los campos presentes que pueden interpretarse de modo fiable.
+- DEA: consulta HTML del directorio oficial de todos los fugitivos en dea.gov. La consulta inicial muestra la primera página si el servidor permite el acceso, distingue importación parcial del total reportado por la fuente y proporciona el enlace para consultar todo el directorio. Las publicaciones y documentos se enlazan por separado y no se cuentan como fichas de captura; la estructura puede cambiar. Se muestran exclusivamente los campos presentes que pueden interpretarse de modo fiable.
 - INTERPOL: enlace directo al buscador de notificaciones públicas y explicación de colores. El endpoint automatizado respondió 403 durante las pruebas; no se evita esta restricción. Las notificaciones privadas no se consultan.
 - CIA, Europol, Naciones Unidas, Rewards for Justice: enlaces informativos oficiales, sin atribuir a esas instituciones una circular roja. Las sanciones, los avisos de desaparecidos y las solicitudes de información son distintos de las alertas de personas buscadas.
 - Noticias: consulta por categoría de GDELT y fuentes RSS de Google News en ocho ediciones. Solo se muestran medio, fecha, tema y enlace a noticia; las noticias nunca se vinculan automáticamente con personas. El directorio incluye una muestra inicial real de 2.021 dominios distintos, obtenidos mediante consultas temáticas en varios idiomas, con fecha de recolección. Se amplía localmente en el navegador y no garantiza que todos los dominios estén accesibles o cubran todos los delitos.
@@ -26,7 +26,8 @@ Importar este repositorio en Vercel. El archivo `vercel.json` configura el sitio
 
 ## Fuentes
 - FBI Wanted API: https://www.fbi.gov/wanted/api
-- DEA lista pública: https://www.dea.gov/fugitives
+- DEA directorio completo: https://www.dea.gov/fugitives/all
+- DEA publicaciones: https://www.dea.gov/resources/documents?f%5B0%5D=document_type%3A179
 - INTERPOL notificaciones rojas y condiciones: https://www.interpol.int/es/Como-trabajamos/Notificaciones/Notificaciones-rojas/Ver-las-notificaciones-rojas
 - GDELT DOC API: https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/
 - Datos geográficos: Natural Earth (dominio público) mediante world-atlas 2 (https://github.com/topojson/world-atlas). El mapa es una representación simplificada y las fronteras no implican reconocimiento político.

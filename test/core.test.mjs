@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeFBI,normalizeDEA,parseNationality,categoryList} from '../lib/core.mjs';
+import {normalizeFBI,normalizeDEA,deaDirectoryPage,parseNationality,categoryList} from '../lib/core.mjs';
 import {parseRSS} from '../lib/news.mjs';
 const fixture={uid:'test',title:'PERSONA FICTICIA',url:'https://www.fbi.gov/wanted/example',person_classification:'Main',poster_classification:'default',status:'na',subjects:['Criminal Enterprise Investigations'],description:'Wanted for alleged drug trafficking and extortion.',nationality:'Colombian',age_min:42,age_max:43,aliases:['Alias ficticio'],coordinates:[1,2],possible_countries:['US'],locations:['Example Location'],images:[{thumb:'https://www.fbi.gov/test.jpg'}]};
 test('normalización respeta el origen declarado y minimiza datos',()=>{const r=normalizeFBI(fixture);assert.equal(r.name,'PERSONA FICTICIA');assert.equal(r.nationalities[0].code,'CO');assert.deepEqual(r.categories,['drugs','extortion','organized']);assert.equal(r.age,'42–43');assert.equal(r.issuer,'US');for(const key of ['coordinates','locations','possible_countries','caution','description'])assert.ok(!(key in r))});
@@ -13,3 +13,5 @@ test('categorías múltiples sin publicar narrativa de ataques',()=>assert.deepE
 test('excluye grupos y edades de menores; calcula edad cuando solo hay fecha pública',()=>{assert.equal(normalizeFBI({...fixture,title:'APT 10 GROUP'}),null);assert.equal(normalizeFBI({...fixture,age_min:null,age_max:null,dates_of_birth_used:['2020-01-01']}),null);const result=normalizeFBI({...fixture,age_min:null,age_max:null,dates_of_birth_used:['1980-01-01']});assert.equal(result.ageBasis,'calculated');assert.equal(Number(result.age),new Date().getUTCFullYear()-1980);assert.ok(!('dates_of_birth_used' in result));});
 
 test('interpreta fechas inglesas oficiales sin publicar cumpleaños',()=>{const r=normalizeFBI({...fixture,age_min:null,age_max:null,dates_of_birth_used:['January 1, 1980']});assert.equal(r.ageBasis,'calculated');assert.equal(Number(r.age),new Date().getUTCFullYear()-1980);assert.ok(!('dates_of_birth_used' in r));});
+
+test('DEA: interpreta el total oficial sin confundirlo con las fichas importadas',()=>{const x=deaDirectoryPage('<div class="l-view__summary view-listing-summary"><strong>508</strong> Results - Showing <strong>1 to 10</strong></div>');assert.equal(x.total,508);assert.equal(x.first,1);assert.equal(x.last,10);assert.equal(x.items.length,0);assert.equal(deaDirectoryPage('<html></html>').total,null)});
